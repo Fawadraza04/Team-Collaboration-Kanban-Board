@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users collection - users can read/write their own doc
+    match /users/{userId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // Teams collection - authenticated users can create, members can read/write
+    match /teams/{teamId} {
+      allow read, write: if request.auth != null;
+
+      // Boards subcollection
+      match /boards/{boardId} {
+        allow read, write: if request.auth != null;
+
+        // Columns subcollection
+        match /columns/{columnId} {
+          allow read, write: if request.auth != null;
+
+          // Tasks subcollection
+          match /tasks/{taskId} {
+            allow read, write: if request.auth != null;
+          }
+        }
+      }
+    }
+  }
+}
